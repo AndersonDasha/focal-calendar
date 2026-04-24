@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focal — 12-Week Goal Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #05050e;
+  --surface: rgba(255,255,255,0.035);
+  --surface-hover: rgba(255,255,255,0.065);
+  --border: rgba(255,255,255,0.07);
+  --border-bright: rgba(255,255,255,0.14);
+  --text: #f0f0ff;
+  --text-2: rgba(240,240,255,0.55);
+  --text-3: rgba(240,240,255,0.3);
+  --purple: #9d72ff;
+  --purple-dim: rgba(157,114,255,0.18);
+  --blue: #4fa3ff;
+  --blue-dim: rgba(79,163,255,0.15);
+  --pink: #ff6eb4;
+  --pink-dim: rgba(255,110,180,0.15);
+  --green: #3de8a0;
+  --green-dim: rgba(61,232,160,0.15);
+  --amber: #ffb647;
+  --r: 20px;
+  --r-sm: 12px;
+  --r-lg: 28px;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Ambient Background ── */
+.ambient {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(80px); opacity: 0.35;
+}
+.o1 {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, #7c3aed, transparent 70%);
+  top: -150px; left: -100px;
+  animation: drift1 18s ease-in-out infinite;
+}
+.o2 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, #1d4ed8, transparent 70%);
+  bottom: -100px; right: -80px;
+  animation: drift2 22s ease-in-out infinite;
+}
+.o3 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, #be185d, transparent 70%);
+  top: 40%; left: 50%;
+  animation: drift3 26s ease-in-out infinite;
+}
+@keyframes drift1 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(60px,-40px) scale(1.1); }
+  66% { transform: translate(-30px,50px) scale(0.95); }
+}
+@keyframes drift2 {
+  0%,100% { transform: translate(0,0) scale(1); }
+  40% { transform: translate(-50px,30px) scale(1.08); }
+  70% { transform: translate(40px,-25px) scale(0.92); }
+}
+@keyframes drift3 {
+  0%,100% { transform: translate(-50%,-50%) scale(1); }
+  30% { transform: translate(-55%,-45%) scale(1.15); }
+  60% { transform: translate(-45%,-55%) scale(0.88); }
+}
+.noise {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.025; mix-blend-mode: overlay;
+}
+
+/* ── Glass Panel ── */
+.glass {
+  background: var(--surface);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow:
+    0 8px 40px rgba(0,0,0,0.45),
+    inset 0 1px 0 rgba(255,255,255,0.08),
+    inset 0 -1px 0 rgba(0,0,0,0.15);
+}
+.glass-bright {
+  border-color: var(--border-bright);
+  background: rgba(255,255,255,0.06);
+}
+
+/* ── Screen System ── */
+#app { position: relative; z-index: 1; height: 100vh; }
+.screen { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.screen.hidden { display: none; }
+
+/* ── Onboarding ── */
+.onboard-card {
+  width: min(480px, 94vw);
+  padding: 48px 44px;
+  border-radius: 28px;
+  animation: cardIn 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(32px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.logo-mark {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 28px;
+  box-shadow: 0 0 30px rgba(157,114,255,0.4);
+}
+.step-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+  color: var(--purple); text-transform: uppercase; margin-bottom: 10px;
+}
+.onboard-title {
+  font-size: 28px; font-weight: 800; line-height: 1.2;
+  margin-bottom: 10px; letter-spacing: -0.03em;
+}
+.onboard-sub {
+  font-size: 14px; color: var(--text-2); line-height: 1.6; margin-bottom: 32px;
+}
+
+.goal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+.goal-card {
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative; overflow: hidden;
+}
+.goal-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, transparent, rgba(255,255,255,0.03));
+  opacity: 0; transition: opacity 0.2s;
+}
+.goal-card:hover { transform: translateY(-3px); border-color: var(--border-bright); }
+.goal-card:hover::before { opacity: 1; }
+.goal-card.selected {
+  border-color: var(--purple);
+  background: var(--purple-dim);
+  box-shadow: 0 0 0 1px var(--purple), 0 8px 24px rgba(157,114,255,0.2);
+}
+.goal-icon { margin-bottom: 10px; }
+.goal-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.goal-desc { font-size: 11px; color: var(--text-2); line-height: 1.4; }
+
+.btn-primary {
+  width: 100%; padding: 15px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--purple), #6d28d9);
+  border: none; color: #fff;
+  font-family: inherit; font-size: 15px; font-weight: 700;
+  cursor: pointer; letter-spacing: -0.01em;
+  transition: all 0.2s;
+  box-shadow: 0 4px 20px rgba(157,114,255,0.35);
+  position: relative; overflow: hidden;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+  transition: left 0.4s;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(157,114,255,0.45); }
+.btn-primary:hover::after { left: 100%; }
+.btn-primary:disabled { opacity: 0.4; pointer-events: none; }
+
+.btn-ghost {
+  background: transparent; border: 1px solid var(--border);
+  color: var(--text-2); padding: 12px 20px; border-radius: 12px;
+  font-family: inherit; font-size: 14px; cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--border-bright); color: var(--text); }
+
+.input-field {
+  width: 100%; padding: 14px 18px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text); font-family: inherit; font-size: 15px;
+  outline: none; transition: border-color 0.2s;
+  margin-bottom: 12px;
+}
+.input-field:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(157,114,255,0.12); }
+.input-field::placeholder { color: var(--text-3); }
+
+textarea.input-field { resize: none; min-height: 90px; line-height: 1.6; }
+
+.time-cards { display: flex; gap: 10px; margin-bottom: 28px; }
+.time-card {
+  flex: 1; padding: 16px 12px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  cursor: pointer; text-align: center; transition: all 0.2s;
+}
+.time-card:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+.time-card.selected { border-color: var(--purple); background: var(--purple-dim); }
+.time-card svg { display: block; margin: 0 auto 8px; }
+.time-card-label { font-size: 12px; font-weight: 600; }
+.time-card-sub { font-size: 10px; color: var(--text-2); margin-top: 3px; }
+
+/* Progress dots */
+.progress-dots { display: flex; gap: 6px; margin-top: 28px; justify-content: center; }
+.dot { width: 6px; height: 6px; border-radius: 3px; background: var(--border); transition: all 0.3s; }
+.dot.active { width: 20px; background: var(--purple); }
+
+/* ── Ready Screen ── */
+.ready-content { text-align: center; }
+.ready-ring {
+  width: 120px; height: 120px; margin: 0 auto 28px;
+  position: relative;
+}
+.ready-ring svg { transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 8; }
+.ring-fill {
+  fill: none; stroke: url(#ringGrad); stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 326;
+  stroke-dashoffset: 326;
+  animation: ringDraw 1.2s 0.3s cubic-bezier(0.4,0,0.2,1) forwards;
+}
+@keyframes ringDraw {
+  to { stroke-dashoffset: 0; }
+}
+.ring-inner {
+  position: absolute; inset: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple-dim), var(--blue-dim));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+}
+
+/* ── Main App Layout ── */
+#screen-app {
+  display: none;
+  flex-direction: column;
+  padding: 0;
+  align-items: stretch;
+  justify-content: stretch;
+}
+#screen-app.hidden { display: none; }
+#screen-app:not(.hidden) { display: flex; }
+
+.app-wrap {
+  display: flex; flex-direction: column;
+  height: 100vh; overflow: hidden;
+  padding: 14px 14px 0;
+  gap: 10px;
+}
+
+/* ── Top Nav ── */
+.top-nav {
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 20px; border-radius: 18px; flex-shrink: 0;
+}
+.nav-logo { display: flex; align-items: center; gap: 10px; }
+.nav-logo-mark {
+  width: 32px; height: 32px; border-radius: 9px;
+  background: linear-gradient(135deg, var(--purple), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 16px rgba(157,114,255,0.3);
+}
+.nav-logo-name { font-size: 16px; font-weight: 800; letter-spacing: -0.04em; }
+.nav-week-chip {
+  margin-left: 8px;
+  padding: 5px 12px; border-radius: 20px;
+  background: var(--purple-dim); border: 1px solid rgba(157,114,255,0.3);
+  font-size: 11px; font-weight: 700; color: var(--purple);
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.nav-spacer { flex: 1; }
+.nav-month-nav { display: flex; align-items: center; gap: 12px; }
+.nav-month-label { font-size: 14px; font-weight: 700; min-width: 140px; text-align: center; }
+.nav-arrow {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.15s;
+  color: var(--text-2);
+}
+.nav-arrow:hover { border-color: var(--border-bright); color: var(--text); background: var(--surface-hover); }
+.nav-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; border: 2px solid rgba(255,255,255,0.1);
+}
+.nav-notif-btn {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: relative; transition: all 0.15s;
+}
+.nav-notif-btn:hover { border-color: var(--border-bright); }
+.notif-dot {
+  position: absolute; top: 7px; right: 7px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--pink); border: 1.5px solid var(--bg);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.2); }
+}
+
+/* ── Main Content ── */
+.app-body {
+  display: flex; gap: 10px; flex: 1; overflow: hidden; padding-bottom: 14px;
+}
+
+/* ── Left Sidebar ── */
+.sidebar {
+  width: 228px; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 10px;
+  overflow-y: auto; scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar { display: none; }
+
+.sidebar-section { padding: 18px; border-radius: 18px; }
+
+.goal-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.goal-badge {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.goal-title-sm { font-size: 13px; font-weight: 700; line-height: 1.3; }
+.goal-subtitle { font-size: 11px; color: var(--text-2); }
+
+.progress-ring-wrap { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.mini-ring { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+.mini-ring svg { transform: rotate(-90deg); }
+.mini-ring-track { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 6; }
+.mini-ring-fill {
+  fill: none; stroke: url(#miniRingGrad); stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 164;
+}
+.mini-ring-label {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800;
+}
+.progress-text { }
+.progress-pct { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; }
+.progress-sub { font-size: 11px; color: var(--text-2); line-height: 1.4; margin-top: 2px; }
+
+.week-bar { margin-bottom: 14px; }
+.week-bar-label { font-size: 11px; color: var(--text-2); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.week-bar-track {
+  height: 6px; border-radius: 3px;
+  background: rgba(255,255,255,0.07); overflow: hidden;
+}
+.week-bar-fill {
+  height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, var(--purple), var(--blue));
+  animation: barGrow 1s cubic-bezier(0.4,0,0.2,1) both;
+}
+@keyframes barGrow {
+  from { width: 0 !important; }
+}
+
+.motivational {
+  font-size: 12px; line-height: 1.55; color: var(--text-2);
+  padding: 12px 14px; border-radius: 12px;
+  background: rgba(157,114,255,0.07);
+  border: 1px solid rgba(157,114,255,0.15);
+  position: relative;
+}
+.motivational-accent { color: var(--purple); font-weight: 600; }
+.motivational-icon { margin-bottom: 8px; }
+
+.section-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text-3); margin-bottom: 12px;
+}
+
+.focus-list { display: flex; flex-direction: column; gap: 8px; }
+.focus-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.15s;
+}
+.focus-item:hover { border-color: var(--border-bright); background: var(--surface-hover); }
+.focus-dot { width: 8px; height: 8px; border-radius: 4px; flex-shrink: 0; }
+.focus-text { flex: 1; font-size: 12px; font-weight: 500; }
+.focus-time { font-size: 10px; color: var(--text-3); }
+
+.streak-row { display: flex; gap: 5px; }
+.streak-day {
+  flex: 1; height: 28px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 600; color: var(--text-3);
+}
+.streak-day.done { background: var(--purple-dim); color: var(--purple); }
+.streak-day.today { background: var(--purple); color: #fff; box-shadow: 0 0 12px rgba(157,114,255,0.4); }
+.streak-day.skip { background: rgba(255,255,255,0.03); }
+
+/* ── Calendar ── */
+.calendar-area {
+  flex: 1; display: flex; flex-direction: column; overflow: hidden;
+}
+.cal-grid-wrap { flex: 1; overflow: hidden; }
+.cal-header-row {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 6px; margin-bottom: 6px;
+}
+.cal-header-cell {
+  text-align: center; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-3); padding: 6px 0;
+}
+.cal-header-cell:first-child { color: var(--pink); opacity: 0.7; }
+.cal-header-cell:last-child { color: var(--blue); opacity: 0.7; }
+
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 6px; height: calc(100% - 36px);
+}
+
+.cal-day {
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 10px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  display: flex; flex-direction: column;
+  overflow: hidden; position: relative;
+  animation: dayEnter 0.4s ease both;
+}
+@keyframes dayEnter {
+  from { opacity: 0; transform: scale(0.92) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+.cal-day:hover {
+  border-color: var(--border-bright);
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.3), 0 0 20px rgba(157,114,255,0.08);
+  z-index: 2;
+}
+.cal-day.other-month { opacity: 0.3; }
+.cal-day.today {
+  border-color: rgba(157,114,255,0.5);
+  background: rgba(157,114,255,0.07);
+  box-shadow: 0 0 0 1px rgba(157,114,255,0.3), 0 0 30px rgba(157,114,255,0.1);
+}
+.cal-day.sunday { border-color: rgba(255,110,180,0.2); }
+.cal-day.sunday .cal-day-num { color: var(--pink); }
+.cal-day.has-goal-event {
+  background: linear-gradient(135deg, rgba(157,114,255,0.06), rgba(79,163,255,0.04));
+}
+.cal-day.selected {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 2px rgba(157,114,255,0.3);
+}
+
+.cal-day-num {
+  font-size: 13px; font-weight: 700; margin-bottom: 6px; line-height: 1;
+}
+.cal-day.today .cal-day-num {
+  color: var(--purple);
+}
+.cal-day-num-wrap { display: flex; align-items: center; gap: 5px; }
+.today-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--purple);
+  animation: pulse 2s infinite;
+}
+
+.cal-events { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.cal-event {
+  font-size: 10px; font-weight: 600; padding: 3px 6px;
+  border-radius: 6px; line-height: 1.3;
+  display: flex; align-items: center; gap: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 100%;
+}
+.cal-event.type-goal { background: var(--purple-dim); color: var(--purple); }
+.cal-event.type-meeting { background: var(--blue-dim); color: var(--blue); }
+.cal-event.type-review { background: var(--green-dim); color: var(--green); }
+.cal-event.type-plan { background: rgba(255,182,71,0.15); color: var(--amber); }
+.cal-event.type-personal { background: var(--pink-dim); color: var(--pink); }
+
+.cal-event-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.type-goal .cal-event-dot { background: var(--purple); }
+.type-meeting .cal-event-dot { background: var(--blue); }
+.type-review .cal-event-dot { background: var(--green); }
+.type-plan .cal-event-dot { background: var(--amber); }
+.type-personal .cal-event-dot { background: var(--pink); }
+
+.more-events { font-size: 9px; color: var(--text-3); margin-top: 2px; }
+
+.sunday-tag {
+  position: absolute; top: 8px; right: 8px;
+  width: 18px; height: 18px; border-radius: 5px;
+  background: rgba(255,110,180,0.12);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Right Panel (Notes) ── */
+.notes-panel {
+  width: 268px; flex-shrink: 0;
+  display: flex; flex-direction: column; gap: 10px;
+  overflow-y: auto; scrollbar-width: none;
+}
+.notes-panel::-webkit-scrollbar { display: none; }
+
+.notes-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.notes-icon-wrap {
+  width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0;
+  background: rgba(255,182,71,0.12);
+  display: flex; align-items: center; justify-content: center;
+}
+.notes-title { font-size: 14px; font-weight: 700; }
+.notes-date { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+
+.notes-textarea {
+  width: 100%; flex: 1; min-height: 130px;
+  background: rgba(255,255,255,0.025);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text); font-family: inherit; font-size: 13px;
+  line-height: 1.65; padding: 14px;
+  resize: none; outline: none;
+  transition: border-color 0.2s;
+}
+.notes-textarea:focus { border-color: rgba(255,182,71,0.4); box-shadow: 0 0 0 3px rgba(255,182,71,0.08); }
+.notes-textarea::placeholder { color: var(--text-3); }
+
+.daily-prompt {
+  padding: 14px; border-radius: 14px;
+  background: rgba(79,163,255,0.06);
+  border: 1px solid rgba(79,163,255,0.15);
+  margin-bottom: 2px;
+}
+.daily-prompt-label { font-size: 10px; font-weight: 700; color: var(--blue); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.daily-prompt-text { font-size: 12px; color: var(--text-2); line-height: 1.55; }
+
+.wins-list { display: flex; flex-direction: column; gap: 8px; }
+.win-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  background: rgba(61,232,160,0.05); border: 1px solid rgba(61,232,160,0.12);
+}
+.win-icon { flex-shrink: 0; margin-top: 1px; }
+.win-text { font-size: 12px; line-height: 1.45; color: var(--text-2); }
+.win-text strong { color: var(--text); font-weight: 600; }
+
+.checkin-card {
+  padding: 16px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(157,114,255,0.08), rgba(79,163,255,0.06));
+  border: 1px solid rgba(157,114,255,0.2);
+}
+.checkin-q { font-size: 12px; font-weight: 600; margin-bottom: 12px; line-height: 1.4; }
+.checkin-options { display: flex; gap: 6px; }
+.checkin-btn {
+  flex: 1; padding: 8px 4px; border-radius: 10px; text-align: center;
+  font-size: 11px; font-weight: 600;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.2s; color: var(--text-2);
+}
+.checkin-btn:hover { border-color: var(--purple); color: var(--purple); background: var(--purple-dim); }
+.checkin-btn.picked { border-color: var(--purple); color: var(--purple); background: var(--purple-dim); }
+
+/* ── Toast Notification ── */
+.toast-wrap {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  z-index: 100; pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; border-radius: 18px; pointer-events: all;
+  max-width: 480px; width: max-content;
+  animation: toastIn 0.5s 1.5s cubic-bezier(0.34,1.56,0.64,1) both;
+  position: relative; overflow: hidden;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.toast::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(157,114,255,0.06), transparent);
+  pointer-events: none;
+}
+.toast-icon { flex-shrink: 0; }
+.toast-body { flex: 1; }
+.toast-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+.toast-sub { font-size: 11px; color: var(--text-2); }
+.toast-close {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; flex-shrink: 0; color: var(--text-3);
+  transition: all 0.15s;
+}
+.toast-close:hover { color: var(--text); border-color: var(--border-bright); }
+
+/* ── Detail Drawer ── */
+.detail-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(5,5,14,0.7);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 20px;
+  animation: overlayIn 0.2s ease both;
+}
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.detail-card {
+  width: min(500px, 100%);
+  border-radius: 24px;
+  padding: 28px;
+  animation: detailIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes detailIn {
+  from { transform: translateY(40px) scale(0.96); opacity: 0; }
+  to   { transform: translateY(0) scale(1); opacity: 1; }
+}
+.detail-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+.detail-title { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; }
+.detail-date { font-size: 12px; color: var(--text-2); margin-top: 4px; }
+.detail-close {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-2); flex-shrink: 0;
+}
+.detail-events { display: flex; flex-direction: column; gap: 10px; }
+.detail-event {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.detail-event-icon {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.detail-event-name { font-size: 14px; font-weight: 600; }
+.detail-event-time { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.detail-event-tag {
+  margin-left: auto; padding: 4px 10px; border-radius: 20px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+/* ── Animations ── */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.shimmer-text {
+  background: linear-gradient(90deg, var(--purple), var(--blue), var(--pink), var(--purple));
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+.fade-in { animation: fadeIn 0.3s ease both; }
+@keyframes fadeIn {
+  from { opacity: 0; } to { opacity: 1; }
+}
+
+/* Sunday glow */
+.cal-day.sunday:hover {
+  box-shadow: 0 12px 32px rgba(0,0,0,0.3), 0 0 20px rgba(255,110,180,0.1);
+}
+
+/* scroll */
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.08) transparent; }
+</style>
+</head>
+<body>
+
+<!-- SVG Definitions -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9d72ff"/>
+      <stop offset="100%" stop-color="#4fa3ff"/>
+    </linearGradient>
+    <linearGradient id="miniRingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9d72ff"/>
+      <stop offset="100%" stop-color="#4fa3ff"/>
+    </linearGradient>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9d72ff"/>
+      <stop offset="100%" stop-color="#4fa3ff"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Icon: Briefcase/Career -->
+  <symbol id="icon-career" viewBox="0 0 32 32" fill="none">
+    <rect x="6" y="12" width="20" height="14" rx="4" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M12 12V10a2 2 0 012-2h4a2 2 0 012 2v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M6 18h20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="26" cy="9" r="3" fill="currentColor" opacity="0.6"/>
+    <path d="M25 8.5l1 1 1.5-1.5" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Icon: Family/Baby -->
+  <symbol id="icon-family" viewBox="0 0 32 32" fill="none">
+    <circle cx="16" cy="10" r="4" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M10 26c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M22 14c1.5 0 3 1 3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+    <path d="M10 14c-1.5 0-3 1-3 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+    <path d="M16 6c0 0 2-1.5 4 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
+  </symbol>
+
+  <!-- Icon: Fitness -->
+  <symbol id="icon-fitness" viewBox="0 0 32 32" fill="none">
+    <circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="1.8" opacity="0.4"/>
+    <path d="M16 8v4M16 20v4M8 16h4M20 16h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+    <path d="M14 13l-2 3 4 0-2 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Icon: Learning -->
+  <symbol id="icon-learn" viewBox="0 0 32 32" fill="none">
+    <path d="M8 10h16v14a2 2 0 01-2 2H10a2 2 0 01-2-2V10z" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M8 10a4 4 0 018 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M16 10a4 4 0 018 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M16 10v14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
+    <circle cx="25" cy="8" r="2.5" fill="currentColor" opacity="0.7"/>
+    <path d="M24.5 7.5l.5.7 1-1" stroke="white" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Icon: Travel -->
+  <symbol id="icon-travel" viewBox="0 0 32 32" fill="none">
+    <circle cx="16" cy="16" r="9" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M16 7v18M7 16h18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
+    <path d="M9.5 10.5c2 1.5 5 2.5 6.5 2.5s4.5-1 6.5-2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M9.5 21.5c2-1.5 5-2.5 6.5-2.5s4.5 1 6.5 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Icon: Creative -->
+  <symbol id="icon-create" viewBox="0 0 32 32" fill="none">
+    <path d="M8 22l4-1 10-10-3-3L9 18l-1 4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M19 9l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="26" cy="8" r="2" fill="currentColor" opacity="0.5"/>
+    <path d="M25 12l1.5-1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+    <path d="M8 22l2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Icon: Finance -->
+  <symbol id="icon-finance" viewBox="0 0 32 32" fill="none">
+    <circle cx="16" cy="16" r="10" stroke="currentColor" stroke-width="1.8"/>
+    <path d="M16 10v12M13 13.5c0-1 1.5-1.5 3-1.5s3 .7 3 2c0 1.2-1 1.7-3 2.3-2 .6-3 1.3-3 2.2 0 1 1 1.5 3 1.5s3-.5 3-1.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Icon: Calendar (nav) -->
+  <symbol id="icon-cal" viewBox="0 0 20 20" fill="none">
+    <rect x="2" y="4" width="16" height="14" rx="3" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M7 2v4M13 2v4M2 9h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="7" cy="13" r="1.5" fill="currentColor"/>
+    <circle cx="13" cy="13" r="1.5" fill="currentColor"/>
+  </symbol>
+
+  <!-- Icon: Check -->
+  <symbol id="icon-check" viewBox="0 0 20 20" fill="none">
+    <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M7 10l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Icon: Bolt (focus) -->
+  <symbol id="icon-bolt" viewBox="0 0 20 20" fill="none">
+    <path d="M12 2L5 11h6l-1 7 7-9h-6l1-7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Icon: Sun (Sunday) -->
+  <symbol id="icon-sun" viewBox="0 0 16 16" fill="none">
+    <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3"/>
+    <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Icon: Trophy -->
+  <symbol id="icon-trophy" viewBox="0 0 20 20" fill="none">
+    <path d="M7 15h6M10 12v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M5 3h10v6a5 5 0 01-10 0V3z" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M5 5H2v2a3 3 0 003 3M15 5h3v2a3 3 0 01-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Icon: Bell -->
+  <symbol id="icon-bell" viewBox="0 0 20 20" fill="none">
+    <path d="M10 2a6 6 0 016 6v3l2 3H2l2-3V8a6 6 0 016-6z" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M8 16a2 2 0 004 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Icon: Note -->
+  <symbol id="icon-note" viewBox="0 0 20 20" fill="none">
+    <rect x="3" y="3" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M7 8h6M7 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Icon: Arrow -->
+  <symbol id="icon-arrow-left" viewBox="0 0 16 16" fill="none">
+    <path d="M10 3L6 8l4 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-arrow-right" viewBox="0 0 16 16" fill="none">
+    <path d="M6 3l4 5-4 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- Icon: Star spark -->
+  <symbol id="icon-spark" viewBox="0 0 16 16" fill="none">
+    <path d="M8 2v2M8 12v2M2 8h2M12 8h2M4.1 4.1l1.4 1.4M10.5 10.5l1.4 1.4M4.1 11.9l1.4-1.4M10.5 5.5l1.4-1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="8" cy="8" r="2" fill="currentColor"/>
+  </symbol>
+
+  <!-- Icon: X close -->
+  <symbol id="icon-x" viewBox="0 0 16 16" fill="none">
+    <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div id="app">
+  <!-- Ambient background -->
+  <div class="ambient">
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+    <div class="orb o3"></div>
+    <div class="noise"></div>
+  </div>
+
+  <!-- Step: Welcome -->
+  <div id="s-welcome" class="screen">
+    <div class="onboard-card glass">
+      <div class="logo-mark">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <circle cx="13" cy="13" r="5" fill="white" opacity="0.9"/>
+          <circle cx="13" cy="5" r="2.5" fill="white" opacity="0.5"/>
+          <circle cx="21" cy="18" r="2.5" fill="white" opacity="0.5"/>
+          <circle cx="5" cy="18" r="2.5" fill="white" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="step-label">Your 12-week focus</div>
+      <h1 class="onboard-title">Make the next<br><span class="shimmer-text">12 weeks count.</span></h1>
+      <p class="onboard-sub">Focal analyzes your calendar each week and builds a laser-focused plan around your biggest goal — with daily check-ins, Sunday reviews, and encouragement built in.</p>
+      <button class="btn-primary" onclick="go('s-goals')">Get started</button>
+      <div class="progress-dots" style="margin-top:20px">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step: Goal Select -->
+  <div id="s-goals" class="screen hidden">
+    <div class="onboard-card glass">
+      <div class="step-label">Step 1 of 3 — Life stage</div>
+      <h2 class="onboard-title">What's your main<br>focus right now?</h2>
+      <p class="onboard-sub">Pick what matters most. Your calendar will be shaped around this for the next 12 weeks.</p>
+      <div class="goal-grid" id="goal-grid">
+        <div class="goal-card" data-goal="career" onclick="selectGoal(this)">
+          <div class="goal-icon"><svg width="28" height="28" style="color:#9d72ff"><use href="#icon-career"/></svg></div>
+          <div class="goal-name">Career &amp; Job Search</div>
+          <div class="goal-desc">Land a new role or level up fast</div>
+        </div>
+        <div class="goal-card" data-goal="family" onclick="selectGoal(this)">
+          <div class="goal-icon"><svg width="28" height="28" style="color:#ff6eb4"><use href="#icon-family"/></svg></div>
+          <div class="goal-name">Family &amp; Baby</div>
+          <div class="goal-desc">Prepare for or settle into parenthood</div>
+        </div>
+        <div class="goal-card" data-goal="fitness" onclick="selectGoal(this)">
+          <div class="goal-icon"><svg width="28" height="28" style="color:#3de8a0"><use href="#icon-fitness"/></svg></div>
+          <div class="goal-name">Health &amp; Fitness</div>
+          <div class="goal-desc">Build the body and habits you want</div>
+        </div>
+        <div class="goal-card" data-goal="learn" onclick="selectGoal(this)">
+          <div class="goal-icon"><svg width="28" height="28" style="color:#4fa3ff"><use href="#icon-learn"/></svg></div>
+          <div class="goal-name">Learning &amp; Skills</div>
+          <div class="goal-desc">Master a new skill or credential</div>
+        </div>
+        <div class="goal-card" data-goal="create" onclick="selectGoal(this)">
+          <div class="goal-icon"><svg width="28" height="28" style="color:#ffb647"><use href="#icon-create"/></svg></div>
+          <div class="goal-name">Creative Project</div>
+          <div class="goal-desc">Ship a product, brand, or portfolio</div>
+        </div>
+        <div class="goal-card" data-goal="finance" onclick="selectGoal(this)">
+          <div class="goal-icon"><svg width="28" height="28" style="color:#3de8a0"><use href="#icon-finance"/></svg></div>
+          <div class="goal-name">Finance &amp; Business</div>
+          <div class="goal-desc">Build savings or launch a venture</div>
+        </div>
+      </div>
+      <button class="btn-primary" id="goal-next-btn" disabled onclick="go('s-detail')">Continue</button>
+      <div class="progress-dots">
+        <div class="dot"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step: Goal Detail -->
+  <div id="s-detail" class="screen hidden">
+    <div class="onboard-card glass">
+      <div class="step-label">Step 2 of 3 — Your goal</div>
+      <h2 class="onboard-title">Tell me more<br>about your goal</h2>
+      <p class="onboard-sub">Be specific — the clearer your goal, the smarter your plan.</p>
+      <input type="text" class="input-field" id="goal-title-input" placeholder="e.g. Get a product design role at a startup"/>
+      <textarea class="input-field" id="goal-desc-input" placeholder="What does success look like in 12 weeks? What's your biggest obstacle right now?"></textarea>
+      <button class="btn-primary" onclick="go('s-time')">Continue</button>
+      <button class="btn-ghost" style="width:100%;margin-top:8px" onclick="go('s-goals')">← Back</button>
+      <div class="progress-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot active"></div>
+        <div class="dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step: Time Preference -->
+  <div id="s-time" class="screen hidden">
+    <div class="onboard-card glass">
+      <div class="step-label">Step 3 of 3 — Your rhythm</div>
+      <h2 class="onboard-title">When do you do<br>your best work?</h2>
+      <p class="onboard-sub">Focal blocks your peak hours for deep work on your goal — nothing gets scheduled over them.</p>
+      <div class="time-cards" id="time-cards">
+        <div class="time-card" data-time="morning" onclick="selectTime(this)">
+          <svg width="24" height="24" style="color:#ffb647;margin-bottom:8px"><use href="#icon-sun"/></svg>
+          <div class="time-card-label">Morning</div>
+          <div class="time-card-sub">6am – 12pm</div>
+        </div>
+        <div class="time-card" data-time="afternoon" onclick="selectTime(this)">
+          <svg width="24" height="24" style="color:#4fa3ff;margin-bottom:8px"><use href="#icon-bolt"/></svg>
+          <div class="time-card-label">Afternoon</div>
+          <div class="time-card-sub">12pm – 6pm</div>
+        </div>
+        <div class="time-card" data-time="evening" onclick="selectTime(this)">
+          <svg width="24" height="24" style="color:#9d72ff;margin-bottom:8px"><use href="#icon-spark"/></svg>
+          <div class="time-card-label">Evening</div>
+          <div class="time-card-sub">6pm – 11pm</div>
+        </div>
+      </div>
+      <button class="btn-primary" id="time-next-btn" disabled onclick="launchApp()">Build my 12-week plan</button>
+      <button class="btn-ghost" style="width:100%;margin-top:8px" onclick="go('s-detail')">← Back</button>
+      <div class="progress-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot active"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="screen-app" class="screen hidden">
+    <div class="app-wrap" style="width:100%">
+
+      <!-- Nav -->
+      <nav class="top-nav glass">
+        <div class="nav-logo">
+          <div class="nav-logo-mark">
+            <svg width="18" height="18" viewBox="0 0 26 26" fill="none">
+              <circle cx="13" cy="13" r="5" fill="white" opacity="0.95"/>
+              <circle cx="13" cy="5" r="2.5" fill="white" opacity="0.55"/>
+              <circle cx="21" cy="18" r="2.5" fill="white" opacity="0.55"/>
+              <circle cx="5" cy="18" r="2.5" fill="white" opacity="0.55"/>
+            </svg>
+          </div>
+          <span class="nav-logo-name">Focal</span>
+        </div>
+        <div class="nav-week-chip" id="week-chip">Week 3 of 12</div>
+        <div class="nav-spacer"></div>
+        <div class="nav-month-nav">
+          <div class="nav-arrow" onclick="changeMonth(-1)">
+            <svg width="16" height="16"><use href="#icon-arrow-left"/></svg>
+          </div>
+          <div class="nav-month-label" id="month-label">April 2026</div>
+          <div class="nav-arrow" onclick="changeMonth(1)">
+            <svg width="16" height="16"><use href="#icon-arrow-right"/></svg>
+          </div>
+        </div>
+        <div class="nav-spacer"></div>
+        <div class="nav-notif-btn" onclick="toggleToast()">
+          <svg width="18" height="18" style="color:var(--text-2)"><use href="#icon-bell"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+        <div class="nav-avatar">DS</div>
+      </nav>
+
+      <!-- Body -->
+      <div class="app-body">
+
+        <!-- Left Sidebar -->
+        <aside class="sidebar">
+          <!-- Goal Card -->
+          <div class="sidebar-section glass">
+            <div class="goal-header">
+              <div class="goal-badge" id="sb-goal-badge" style="background:var(--purple-dim)">
+                <svg width="20" height="20" id="sb-goal-icon" style="color:var(--purple)"><use href="#icon-career"/></svg>
+              </div>
+              <div>
+                <div class="goal-title-sm" id="sb-goal-title">Career &amp; Job Search</div>
+                <div class="goal-subtitle">12-week sprint</div>
+              </div>
+            </div>
+
+            <div class="progress-ring-wrap">
+              <div class="mini-ring">
+                <svg width="64" height="64" viewBox="0 0 64 64">
+                  <circle class="mini-ring-track" cx="32" cy="32" r="26"/>
+                  <circle class="mini-ring-fill" cx="32" cy="32" r="26" id="mini-ring-fill" stroke-dashoffset="123"/>
+                </svg>
+                <div class="mini-ring-label" style="font-size:11px;font-weight:800;color:var(--purple)">25%</div>
+              </div>
+              <div class="progress-text">
+                <div class="progress-pct shimmer-text">Week 3</div>
+                <div class="progress-sub">of 12 weeks<br>You're 25% in!</div>
+              </div>
+            </div>
+
+            <div class="week-bar">
+              <div class="week-bar-label">
+                <span>This week's progress</span>
+                <span style="color:var(--purple);font-weight:700">4 / 5 done</span>
+              </div>
+              <div class="week-bar-track">
+                <div class="week-bar-fill" style="width:80%"></div>
+              </div>
+            </div>
+
+            <div class="motivational">
+              <div class="motivational-icon"><svg width="14" height="14" style="color:var(--purple)"><use href="#icon-spark"/></svg></div>
+              You've completed <span class="motivational-accent">4 focus sessions</span> this week. That's real momentum — your consistency is building the foundation.
+            </div>
+          </div>
+
+          <!-- This Week's Focus -->
+          <div class="sidebar-section glass">
+            <div class="section-label">This week's focus</div>
+            <div class="focus-list" id="focus-list">
+              <div class="focus-item">
+                <div class="focus-dot" style="background:var(--purple)"></div>
+                <div class="focus-text">Portfolio review session</div>
+                <div class="focus-time">2h</div>
+              </div>
+              <div class="focus-item">
+                <div class="focus-dot" style="background:var(--blue)"></div>
+                <div class="focus-text">Mock interview practice</div>
+                <div class="focus-time">1.5h</div>
+              </div>
+              <div class="focus-item">
+                <div class="focus-dot" style="background:var(--green)"></div>
+                <div class="focus-text">LinkedIn outreach batch</div>
+                <div class="focus-time">45m</div>
+              </div>
+              <div class="focus-item">
+                <div class="focus-dot" style="background:var(--pink)"></div>
+                <div class="focus-text">Sunday planning &amp; review</div>
+                <div class="focus-time">Sun</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Streak -->
+          <div class="sidebar-section glass">
+            <div class="section-label">Daily streak — 9 days</div>
+            <div class="streak-row" id="streak-row">
+              <div class="streak-day done">M</div>
+              <div class="streak-day done">T</div>
+              <div class="streak-day done">W</div>
+              <div class="streak-day done">T</div>
+              <div class="streak-day today">F</div>
+              <div class="streak-day skip">S</div>
+              <div class="streak-day skip">S</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Calendar -->
+        <main class="calendar-area">
+          <div class="cal-header-row">
+            <div class="cal-header-cell">Sun</div>
+            <div class="cal-header-cell">Mon</div>
+            <div class="cal-header-cell">Tue</div>
+            <div class="cal-header-cell">Wed</div>
+            <div class="cal-header-cell">Thu</div>
+            <div class="cal-header-cell">Fri</div>
+            <div class="cal-header-cell">Sat</div>
+          </div>
+          <div class="cal-grid-wrap" style="height:calc(100% - 30px)">
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+        </main>
+
+        <!-- Right: Notes Panel -->
+        <aside class="notes-panel">
+          <!-- Daily Prompt -->
+          <div class="daily-prompt glass" style="border-radius:18px;padding:16px">
+            <div class="daily-prompt-label">
+              <svg width="10" height="10" style="color:var(--blue);vertical-align:middle;margin-right:4px"><use href="#icon-spark"/></svg>
+              Today's focus prompt
+            </div>
+            <div class="daily-prompt-text" id="daily-prompt-text">You have a portfolio review blocked for 2pm. This is your #1 priority — everything else can wait. What's one thing you'll finish before it starts?</div>
+          </div>
+
+          <!-- Notes for Today -->
+          <div class="sidebar-section glass" style="flex:1;display:flex;flex-direction:column;min-height:0">
+            <div class="notes-header">
+              <div class="notes-icon-wrap">
+                <svg width="16" height="16" style="color:var(--amber)"><use href="#icon-note"/></svg>
+              </div>
+              <div>
+                <div class="notes-title">Notes for Today</div>
+                <div class="notes-date" id="notes-date">Friday, April 22</div>
+              </div>
+            </div>
+            <textarea class="notes-textarea" placeholder="Capture thoughts, ideas, or anything on your mind today...&#10;&#10;What went well? What needs adjusting?&#10;What's your energy level?"></textarea>
+          </div>
+
+          <!-- This week's wins -->
+          <div class="sidebar-section glass">
+            <div class="section-label">
+              <svg width="10" height="10" style="color:var(--green);vertical-align:middle;margin-right:4px"><use href="#icon-trophy"/></svg>
+              This week's wins
+            </div>
+            <div class="wins-list" id="wins-list">
+              <div class="win-item">
+                <div class="win-icon"><svg width="14" height="14" style="color:var(--green)"><use href="#icon-check"/></svg></div>
+                <div class="win-text"><strong>Sent 8 applications</strong> — 3 responses already. You're in the top 15% of applicants this cycle.</div>
+              </div>
+              <div class="win-item">
+                <div class="win-icon"><svg width="14" height="14" style="color:var(--green)"><use href="#icon-check"/></svg></div>
+                <div class="win-text"><strong>4-day focus streak</strong> — your longest yet. Compounding fast.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Check-in -->
+          <div class="checkin-card glass">
+            <div class="checkin-q">How focused were you on your goal today?</div>
+            <div class="checkin-options">
+              <div class="checkin-btn" onclick="pick(this)">Fully in</div>
+              <div class="checkin-btn" onclick="pick(this)">Mostly</div>
+              <div class="checkin-btn" onclick="pick(this)">Distracted</div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-wrap" id="toast-wrap">
+      <div class="toast glass glass-bright" id="toast">
+        <div class="toast-icon">
+          <svg width="28" height="28" style="color:var(--purple)"><use href="#icon-bolt"/></svg>
+        </div>
+        <div class="toast-body">
+          <div class="toast-title">You're 3 hours from your portfolio review</div>
+          <div class="toast-sub">Block distractions now — this one moves the needle most.</div>
+        </div>
+        <div class="toast-close" onclick="dismissToast()">
+          <svg width="12" height="12"><use href="#icon-x"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Day Detail Overlay (hidden by default) -->
+<div id="detail-overlay" class="detail-overlay" style="display:none" onclick="closeDetail(event)">
+  <div class="detail-card glass glass-bright" onclick="event.stopPropagation()">
+    <div class="detail-header">
+      <div>
+        <div class="detail-title" id="detail-title">Monday, April 21</div>
+        <div class="detail-date" id="detail-sub">3 events · 2 goal sessions</div>
+      </div>
+      <div class="detail-close" onclick="closeDetail()">
+        <svg width="14" height="14"><use href="#icon-x"/></svg>
+      </div>
+    </div>
+    <div class="detail-events" id="detail-events"></div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+const state = {
+  selectedGoal: null,
+  timePref: null,
+  currentDate: new Date(2026, 3, 22), // April 22 2026
+  viewYear: 2026,
+  viewMonth: 3, // April
+};
+
+const GOAL_CONFIGS = {
+  career: {
+    label: 'Career & Job Search',
+    icon: '#icon-career',
+    color: 'var(--purple)',
+    colorDim: 'var(--purple-dim)',
+    events: [
+      { name: 'Portfolio Review', type: 'goal', icon: '#icon-career', dur: '2h' },
+      { name: 'Mock Interview', type: 'meeting', icon: '#icon-career', dur: '1h' },
+      { name: 'LinkedIn Outreach', type: 'goal', icon: '#icon-bolt', dur: '45m' },
+      { name: 'Application Sprint', type: 'goal', icon: '#icon-bolt', dur: '1.5h' },
+      { name: 'Sunday Review', type: 'plan', icon: '#icon-sun', dur: '1h' },
+      { name: 'Coffee Chat', type: 'meeting', icon: '#icon-career', dur: '30m' },
+      { name: 'Resume Polish', type: 'goal', icon: '#icon-create', dur: '1h' },
+      { name: 'Skills Workshop', type: 'goal', icon: '#icon-learn', dur: '2h' },
+      { name: 'Weekly Check-in', type: 'review', icon: '#icon-check', dur: '30m' },
+    ],
+    prompt: "You have a portfolio review blocked for 2pm. This is your #1 priority — everything else can wait. What's one thing you'll finish before it starts?",
+    wins: [
+      { text: '<strong>Sent 8 applications</strong> — 3 responses already. Top 15% of applicants this cycle.' },
+      { text: '<strong>4-day focus streak</strong> — your longest yet. Compounding fast.' },
+    ],
+    focus: [
+      { text: 'Portfolio review session', time: '2h', color: 'var(--purple)' },
+      { text: 'Mock interview practice', time: '1.5h', color: 'var(--blue)' },
+      { text: 'LinkedIn outreach batch', time: '45m', color: 'var(--green)' },
+      { text: 'Sunday planning & review', time: 'Sun', color: 'var(--pink)' },
+    ],
+  },
+  family: {
+    label: 'Family & Baby',
+    icon: '#icon-family',
+    color: 'var(--pink)',
+    colorDim: 'var(--pink-dim)',
+    events: [
+      { name: 'OB Appointment', type: 'meeting', icon: '#icon-family', dur: '1h' },
+      { name: 'Nursery Planning', type: 'goal', icon: '#icon-create', dur: '2h' },
+      { name: 'Prenatal Yoga', type: 'personal', icon: '#icon-fitness', dur: '1h' },
+      { name: 'Partner Date Night', type: 'personal', icon: '#icon-family', dur: '2h' },
+      { name: 'Baby Shopping', type: 'goal', icon: '#icon-finance', dur: '3h' },
+      { name: 'Sunday Review', type: 'plan', icon: '#icon-sun', dur: '1h' },
+      { name: 'Midwife Chat', type: 'meeting', icon: '#icon-family', dur: '45m' },
+      { name: 'Hospital Tour', type: 'goal', icon: '#icon-travel', dur: '2h' },
+      { name: 'Weekly Check-in', type: 'review', icon: '#icon-check', dur: '30m' },
+    ],
+    prompt: "You have Prenatal Yoga at 10am — your body and mind need this as much as the baby prep. What are you most grateful for today?",
+    wins: [
+      { text: '<strong>Nursery 60% done</strong> — you made more progress this week than the last two combined.' },
+      { text: '<strong>Hospital bag packed</strong> — ahead of schedule. You\'ve got this.' },
+    ],
+    focus: [
+      { text: 'OB appointment prep', time: '1h', color: 'var(--pink)' },
+      { text: 'Nursery planning', time: '2h', color: 'var(--purple)' },
+      { text: 'Partner date night', time: 'Eve', color: 'var(--blue)' },
+      { text: 'Sunday planning & review', time: 'Sun', color: 'var(--amber)' },
+    ],
+  },
+  fitness: {
+    label: 'Health & Fitness',
+    icon: '#icon-fitness',
+    color: 'var(--green)',
+    colorDim: 'var(--green-dim)',
+    events: [
+      { name: 'Morning Run', type: 'goal', icon: '#icon-fitness', dur: '45m' },
+      { name: 'Strength Training', type: 'goal', icon: '#icon-bolt', dur: '1h' },
+      { name: 'Nutrition Check', type: 'review', icon: '#icon-check', dur: '15m' },
+      { name: 'Recovery Day', type: 'personal', icon: '#icon-spark', dur: 'All day' },
+      { name: 'Weekly Weigh-in', type: 'review', icon: '#icon-check', dur: '5m' },
+      { name: 'Sunday Review', type: 'plan', icon: '#icon-sun', dur: '1h' },
+      { name: 'Trainer Session', type: 'meeting', icon: '#icon-fitness', dur: '1.5h' },
+      { name: 'Meal Prep', type: 'goal', icon: '#icon-finance', dur: '2h' },
+    ],
+    prompt: "Rest day today — this is where gains actually happen. How are you fueling your recovery?",
+    wins: [
+      { text: '<strong>4 workouts this week</strong> — you\'re 20% stronger than week 1 metrics.' },
+      { text: '<strong>Protein goal hit 6/7 days</strong> — consistency is everything.' },
+    ],
+    focus: [
+      { text: 'Strength training', time: '1h', color: 'var(--green)' },
+      { text: 'Morning run (5km)', time: '45m', color: 'var(--blue)' },
+      { text: 'Meal prep Sunday', time: '2h', color: 'var(--amber)' },
+      { text: 'Sunday planning & review', time: 'Sun', color: 'var(--pink)' },
+    ],
+  },
+  learn: {
+    label: 'Learning & Skills',
+    icon: '#icon-learn',
+    color: 'var(--blue)',
+    colorDim: 'var(--blue-dim)',
+    events: [
+      { name: 'Deep Work Block', type: 'goal', icon: '#icon-learn', dur: '2h' },
+      { name: 'Project Build', type: 'goal', icon: '#icon-create', dur: '3h' },
+      { name: 'Video Lesson', type: 'goal', icon: '#icon-learn', dur: '1h' },
+      { name: 'Practice Problems', type: 'goal', icon: '#icon-bolt', dur: '1.5h' },
+      { name: 'Mentor Call', type: 'meeting', icon: '#icon-learn', dur: '45m' },
+      { name: 'Sunday Review', type: 'plan', icon: '#icon-sun', dur: '1h' },
+      { name: 'Weekly Quiz', type: 'review', icon: '#icon-check', dur: '30m' },
+    ],
+    prompt: "2-hour deep work block starting at 9am — your momentum from yesterday is still live. What's the one concept you're cracking today?",
+    wins: [
+      { text: '<strong>12 hours logged</strong> this week — that\'s more than most do in a month.' },
+      { text: '<strong>Project 40% built</strong> — on track for completion by Week 8.' },
+    ],
+    focus: [
+      { text: 'Deep work block', time: '2h', color: 'var(--blue)' },
+      { text: 'Project milestone', time: '3h', color: 'var(--purple)' },
+      { text: 'Mentor call', time: '45m', color: 'var(--green)' },
+      { text: 'Sunday planning & review', time: 'Sun', color: 'var(--pink)' },
+    ],
+  },
+  create: {
+    label: 'Creative Project',
+    icon: '#icon-create',
+    color: 'var(--amber)',
+    colorDim: 'rgba(255,182,71,0.15)',
+    events: [
+      { name: 'Creative Sprint', type: 'goal', icon: '#icon-create', dur: '3h' },
+      { name: 'Client Review', type: 'meeting', icon: '#icon-career', dur: '1h' },
+      { name: 'Brand Exploration', type: 'goal', icon: '#icon-create', dur: '2h' },
+      { name: 'Feedback Session', type: 'meeting', icon: '#icon-check', dur: '45m' },
+      { name: 'Portfolio Update', type: 'goal', icon: '#icon-career', dur: '1.5h' },
+      { name: 'Sunday Review', type: 'plan', icon: '#icon-sun', dur: '1h' },
+      { name: 'Shoot / Record', type: 'goal', icon: '#icon-spark', dur: '4h' },
+    ],
+    prompt: "Creative sprint at 10am — block Figma, kill notifications. When was the last time you were fully in flow? Make that happen again today.",
+    wins: [
+      { text: '<strong>Brand deck delivered</strong> — client called it \'exactly right\'.' },
+      { text: '<strong>3 portfolio pieces shipped</strong> — you\'re at 50% of your 12-week target.' },
+    ],
+    focus: [
+      { text: 'Creative sprint', time: '3h', color: 'var(--amber)' },
+      { text: 'Client review prep', time: '1h', color: 'var(--blue)' },
+      { text: 'Portfolio update', time: '1.5h', color: 'var(--purple)' },
+      { text: 'Sunday planning & review', time: 'Sun', color: 'var(--pink)' },
+    ],
+  },
+  finance: {
+    label: 'Finance & Business',
+    icon: '#icon-finance',
+    color: 'var(--green)',
+    colorDim: 'var(--green-dim)',
+    events: [
+      { name: 'Strategy Session', type: 'goal', icon: '#icon-finance', dur: '2h' },
+      { name: 'Investor Meeting', type: 'meeting', icon: '#icon-career', dur: '1h' },
+      { name: 'Revenue Modeling', type: 'goal', icon: '#icon-finance', dur: '1.5h' },
+      { name: 'Budget Review', type: 'review', icon: '#icon-check', dur: '45m' },
+      { name: 'Outreach Sprint', type: 'goal', icon: '#icon-bolt', dur: '2h' },
+      { name: 'Sunday Review', type: 'plan', icon: '#icon-sun', dur: '1h' },
+      { name: 'Customer Call', type: 'meeting', icon: '#icon-career', dur: '30m' },
+    ],
+    prompt: "Revenue model review at 2pm. Every number you get right today gets you one step closer to the launch. What assumption are you pressure-testing first?",
+    wins: [
+      { text: '<strong>Savings target hit</strong> for Month 1 — 2 months ahead of projection.' },
+      { text: '<strong>3 investor conversations</strong> started — pipeline is alive.' },
+    ],
+    focus: [
+      { text: 'Strategy deep-work', time: '2h', color: 'var(--green)' },
+      { text: 'Investor outreach', time: '1.5h', color: 'var(--blue)' },
+      { text: 'Budget review', time: '45m', color: 'var(--amber)' },
+      { text: 'Sunday planning & review', time: 'Sun', color: 'var(--pink)' },
+    ],
+  },
+};
+
+// ── Navigation ──────────────────────────────────────────────────
+function go(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  const target = document.getElementById(screenId);
+  target.classList.remove('hidden');
+
+  // Re-trigger card animation
+  const card = target.querySelector('.onboard-card');
+  if (card) {
+    card.style.animation = 'none';
+    card.offsetHeight;
+    card.style.animation = '';
+  }
+}
+
+function selectGoal(el) {
+  document.querySelectorAll('.goal-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedGoal = el.dataset.goal;
+  document.getElementById('goal-next-btn').disabled = false;
+}
+
+function selectTime(el) {
+  document.querySelectorAll('.time-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.timePref = el.dataset.time;
+  document.getElementById('time-next-btn').disabled = false;
+}
+
+function launchApp() {
+  const goal = state.selectedGoal || 'career';
+  const cfg = GOAL_CONFIGS[goal];
+
+  // Update sidebar goal info
+  document.getElementById('sb-goal-title').textContent = cfg.label;
+  document.getElementById('sb-goal-icon').innerHTML = `<use href="${cfg.icon}"/>`;
+  document.getElementById('sb-goal-badge').style.background = cfg.colorDim;
+  document.getElementById('sb-goal-icon').style.color = cfg.color;
+
+  // Update focus list
+  const fl = document.getElementById('focus-list');
+  fl.innerHTML = cfg.focus.map(f => `
+    <div class="focus-item">
+      <div class="focus-dot" style="background:${f.color}"></div>
+      <div class="focus-text">${f.text}</div>
+      <div class="focus-time">${f.time}</div>
+    </div>
+  `).join('');
+
+  // Update daily prompt
+  document.getElementById('daily-prompt-text').textContent = cfg.prompt;
+
+  // Update wins
+  const wl = document.getElementById('wins-list');
+  wl.innerHTML = cfg.wins.map(w => `
+    <div class="win-item">
+      <div class="win-icon"><svg width="14" height="14" style="color:var(--green)"><use href="#icon-check"/></svg></div>
+      <div class="win-text">${w.text}</div>
+    </div>
+  `).join('');
+
+  go('screen-app');
+  renderCalendar();
+  updateNotesDate();
+}
+
+// ── Calendar ──────────────────────────────────────────────────
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function changeMonth(dir) {
+  state.viewMonth += dir;
+  if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+  if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
+  renderCalendar();
+}
+
+function seededRandom(seed) {
+  let s = seed;
+  return () => { s = (s * 1664525 + 1013904223) & 0xffffffff; return (s >>> 0) / 0xffffffff; };
+}
+
+function renderCalendar() {
+  const { viewYear, viewMonth } = state;
+  document.getElementById('month-label').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+
+  const goal = state.selectedGoal || 'career';
+  const cfg = GOAL_CONFIGS[goal];
+  const events = cfg.events;
+
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+
+  // Seed deterministic events based on month/year
+  const rng = seededRandom(viewYear * 100 + viewMonth);
+
+  // Pre-generate events for days
+  const dayEvents = {};
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dow = new Date(viewYear, viewMonth, d).getDay();
+    const evs = [];
+
+    // Sunday = always planning
+    if (dow === 0) {
+      evs.push({ name: 'Sunday Planning', type: 'plan', icon: '#icon-sun' });
+    }
+
+    // Goal events scattered through week
+    if (dow !== 0 && dow !== 6) {
+      const r = rng();
+      if (r < 0.75) {
+        const ev = events[Math.floor(rng() * events.length)];
+        evs.push(ev);
+      }
+      if (rng() < 0.35) {
+        const ev2 = events[Math.floor(rng() * events.length)];
+        if (!evs.find(e => e.name === ev2.name)) evs.push(ev2);
+      }
+      if (rng() < 0.15) {
+        evs.push({ name: 'Team Sync', type: 'meeting', icon: '#icon-career' });
+      }
+    }
+
+    // Weekend goal sessions (lighter)
+    if (dow === 6) {
+      if (rng() < 0.45) {
+        const ev = events.filter(e => e.type === 'goal')[Math.floor(rng() * events.filter(e => e.type === 'goal').length)];
+        if (ev) evs.push(ev);
+      }
+    }
+
+    dayEvents[d] = evs;
+  }
+
+  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    const day = document.createElement('div');
+    day.className = 'cal-day';
+
+    let dateNum, isCurrentMonth = true, isOtherMonth = false;
+
+    if (i < firstDay) {
+      dateNum = daysInPrev - firstDay + i + 1;
+      isOtherMonth = true;
+      isCurrentMonth = false;
+    } else if (i >= firstDay + daysInMonth) {
+      dateNum = i - firstDay - daysInMonth + 1;
+      isOtherMonth = true;
+      isCurrentMonth = false;
+    } else {
+      dateNum = i - firstDay + 1;
+    }
+
+    const date = isOtherMonth ? null : new Date(viewYear, viewMonth, dateNum);
+    const isToday = date &&
+      date.getFullYear() === state.currentDate.getFullYear() &&
+      date.getMonth() === state.currentDate.getMonth() &&
+      date.getDate() === state.currentDate.getDate();
+
+    const dow = (i % 7); // 0=Sun
+    const isSunday = dow === 0;
+    const isSaturday = dow === 6;
+
+    if (isOtherMonth) day.classList.add('other-month');
+    if (isToday) day.classList.add('today');
+    if (isSunday && isCurrentMonth) day.classList.add('sunday');
+
+    const evs = isCurrentMonth ? (dayEvents[dateNum] || []) : [];
+    const hasGoal = evs.some(e => e.type === 'goal');
+    if (hasGoal) day.classList.add('has-goal-event');
+
+    // Stagger animation
+    const delay = (i * 18) + 'ms';
+    day.style.animationDelay = delay;
+
+    day.innerHTML = `
+      <div class="cal-day-num-wrap">
+        <div class="cal-day-num">${dateNum}</div>
+        ${isToday ? '<div class="today-dot"></div>' : ''}
+      </div>
+      ${isSunday && isCurrentMonth ? `<div class="sunday-tag"><svg width="11" height="11" style="color:var(--pink)"><use href="#icon-sun"/></svg></div>` : ''}
+      <div class="cal-events">
+        ${evs.slice(0, 2).map(e => `
+          <div class="cal-event type-${e.type}">
+            <div class="cal-event-dot"></div>
+            <span>${e.name}</span>
+          </div>
+        `).join('')}
+        ${evs.length > 2 ? `<div class="more-events">+${evs.length - 2} more</div>` : ''}
+      </div>
+    `;
+
+    if (isCurrentMonth) {
+      day.addEventListener('click', () => openDetail(dateNum, evs, dow));
+    }
+
+    grid.appendChild(day);
+  }
+}
+
+// ── Day Detail ──────────────────────────────────────────────────
+function openDetail(dateNum, evs, dow) {
+  const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const title = `${dayNames[dow]}, ${MONTHS[state.viewMonth]} ${dateNum}`;
+  const goalCount = evs.filter(e => e.type === 'goal').length;
+
+  document.getElementById('detail-title').textContent = title;
+  document.getElementById('detail-sub').textContent =
+    `${evs.length} event${evs.length !== 1 ? 's' : ''} · ${goalCount} goal session${goalCount !== 1 ? 's' : ''}`;
+
+  const typeColors = { goal: 'var(--purple)', meeting: 'var(--blue)', review: 'var(--green)', plan: 'var(--amber)', personal: 'var(--pink)' };
+  const typeBg = { goal: 'var(--purple-dim)', meeting: 'var(--blue-dim)', review: 'var(--green-dim)', plan: 'rgba(255,182,71,0.15)', personal: 'var(--pink-dim)' };
+  const typeLabel = { goal: 'Focus', meeting: 'Meeting', review: 'Review', plan: 'Planning', personal: 'Personal' };
+
+  const times = ['9:00 AM', '10:30 AM', '1:00 PM', '2:30 PM', '4:00 PM'];
+
+  document.getElementById('detail-events').innerHTML = evs.length
+    ? evs.map((e, i) => `
+      <div class="detail-event">
+        <div class="detail-event-icon" style="background:${typeBg[e.type]}">
+          <svg width="20" height="20" style="color:${typeColors[e.type]}"><use href="${e.icon || '#icon-bolt'}"/></svg>
+        </div>
+        <div>
+          <div class="detail-event-name">${e.name}</div>
+          <div class="detail-event-time">${times[i % times.length]} · ${e.dur || '1h'}</div>
+        </div>
+        <div class="detail-event-tag" style="background:${typeBg[e.type]};color:${typeColors[e.type]}">${typeLabel[e.type]}</div>
+      </div>
+    `).join('')
+    : '<p style="color:var(--text-3);font-size:13px;text-align:center;padding:20px 0">No events scheduled. A great day to add a focus block.</p>';
+
+  document.getElementById('detail-overlay').style.display = 'flex';
+}
+
+function closeDetail(e) {
+  if (!e || e.target === document.getElementById('detail-overlay')) {
+    document.getElementById('detail-overlay').style.display = 'none';
+  }
+}
+
+// ── Toast ──────────────────────────────────────────────────────
+function dismissToast() {
+  const tw = document.getElementById('toast-wrap');
+  tw.style.opacity = '0';
+  tw.style.transform = 'translateX(-50%) translateY(20px)';
+  tw.style.transition = 'all 0.3s';
+  setTimeout(() => tw.style.display = 'none', 300);
+}
+
+function toggleToast() {
+  const tw = document.getElementById('toast-wrap');
+  if (tw.style.display === 'none') {
+    tw.style.display = 'block';
+    tw.style.opacity = '1';
+    tw.style.transform = 'translateX(-50%) translateY(0)';
+  } else {
+    dismissToast();
+  }
+}
+
+// ── Check-in ──────────────────────────────────────────────────
+function pick(el) {
+  document.querySelectorAll('.checkin-btn').forEach(b => b.classList.remove('picked'));
+  el.classList.add('picked');
+}
+
+// ── Dates ──────────────────────────────────────────────────────
+function updateNotesDate() {
+  const d = state.currentDate;
+  const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  document.getElementById('notes-date').textContent =
+    `${dayNames[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}`;
+}
+
+// ── Init ──────────────────────────────────────────────────────
+// Show welcome screen by default
+// (already shown since it's the first screen without hidden class)
+
+// Auto-demo: go straight to app with career goal after 0ms if hash = #demo
+if (window.location.hash === '#demo') {
+  state.selectedGoal = 'career';
+  launchApp();
+}
+</script>
+</body>
+</html>
